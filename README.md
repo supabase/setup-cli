@@ -203,14 +203,24 @@ than the default one. On `ubuntu-latest`, it answers API requests
 about 20s after `supabase start`, compared to about 85s for the default stack
 ([benchmark](https://github.com/jgoux/setup-cli-testing/actions/runs/41458685893)).
 
-Enable it in `supabase/config.toml`:
+Enable it in `supabase/config.jsonc`, which `supabase init` writes from CLI v3:
+
+```jsonc
+{
+  "experimental": {
+    "stack": true,
+  },
+}
+```
+
+Or, in a `supabase/config.toml` from an earlier CLI version:
 
 ```toml
 [experimental]
 stack = true
 ```
 
-Without a `config.toml`, set `SUPABASE_EXPERIMENTAL_STACK=1` for the job
+Without a config file, set `SUPABASE_EXPERIMENTAL_STACK=1` for the job
 instead. `supabase init` is not needed: `supabase start` runs the stack with
 default settings.
 
@@ -236,14 +246,14 @@ steps:
   without Docker, such as `macos-latest`, use `supabase start --runtime native`
   (see the
   [native runtime requirements](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes#native-runtime-requirements)).
-- Ports that `config.toml` doesn't set are picked per project, so read URLs
+- Ports that the config file doesn't set are picked per project, so read URLs
   and keys from `supabase status --env` instead of hard-coding
   `127.0.0.1:54321`. Ports a config sets explicitly, like those written by
   `supabase init` before the stack was enabled, are used as is, and
   `supabase start` fails if one is taken.
   [Remove them](https://supabase.com/docs/guides/local-development/running-multiple-local-projects#remove-fixed-ports-from-configtoml)
   to let the stack pick free ports.
-- With a `config.toml`, commit the `supabase/supabase.lock` that
+- With a config file, commit the `supabase/supabase.lock` that
   `supabase start` writes. It pins the services the stack downloads, and when
   `CI` is set, `supabase start` fails instead of updating an out-of-date lock.
 - `supabase start` rejects some settings the stack does not support yet, such

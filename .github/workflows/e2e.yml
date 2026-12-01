@@ -65,8 +65,18 @@ jobs:
         with:
           version: ${{ matrix.version }}
       - run: supabase init
-      - run: |
-          sed -i -E "s|^(major_version) .*|\\1 = ${{ matrix.pg_major }}|" supabase/config.toml
+      # CLI v3 `init` writes supabase/config.jsonc; older versions write supabase/config.toml.
+      - name: Set Postgres major version
+        env:
+          PG_MAJOR: ${{ matrix.pg_major }}
+        run: |
+          if [[ -f supabase/config.jsonc ]]; then
+            sed -i -E "s|(\"major_version\": *)[0-9]+|\\1${PG_MAJOR}|" supabase/config.jsonc
+            grep -q "\"major_version\": *${PG_MAJOR}," supabase/config.jsonc
+          else
+            sed -i -E "s|^(major_version) .*|\\1 = ${PG_MAJOR}|" supabase/config.toml
+            grep -q "^major_version = ${PG_MAJOR}$" supabase/config.toml
+          fi
       - run: supabase start
 
   e2e-check:
