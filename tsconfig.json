@@ -1,4 +1,4 @@
 {
   "extends": "@tsconfig/bun/tsconfig.json",
-  "include": ["src"]
+  "include": ["src", ".github/scripts"]
 }

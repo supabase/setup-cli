@@ -16,11 +16,11 @@
   "scripts": {
     "all": "bun run format && bun run lint && bun run coverage",
     "ci": "bun run format:check && bun run lint && bun run coverage",
-    "coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov",
+    "coverage": "bun test ./src ./.github/scripts --coverage --coverage-reporter=text --coverage-reporter=lcov",
     "format": "bun x oxfmt --write . '!coverage/**'",
     "format:check": "bun x oxfmt --check . '!coverage/**'",
-    "lint": "bun x oxlint --deny-warnings --type-aware --type-check --tsconfig tsconfig.json src",
-    "test": "bun test",
+    "lint": "bun x oxlint --deny-warnings --type-aware --type-check --tsconfig tsconfig.json src .github/scripts",
+    "test": "bun test ./src ./.github/scripts",
     "typecheck": "bun x tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
